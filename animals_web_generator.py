@@ -14,7 +14,7 @@ def serialize_animal(animal_obj):
     output += '<div class="card__text">'
     output += f'Diet: {animal_obj["characteristics"]["diet"]}<br>'
     output += f'Location: {animal_obj["locations"][0]}<br>'
-    output += f'Type: {animal_obj["taxonomy"]["class"]}'
+    output += f'Type: {animal_obj["characteristics"].get("type", "unknown")}'
     output += '</div>'
     output += '</li>'
     return output
