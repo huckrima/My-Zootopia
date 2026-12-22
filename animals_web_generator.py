@@ -1,7 +1,8 @@
 import json
+from html import escape
+from pathlib import Path
 
-with open("animals_template.html", "r") as file:
-    template = file.read()
+BASE_DIR = Path(__file__).resolve().parent
 
 
 def load_data(file_path):
@@ -10,7 +11,7 @@ def load_data(file_path):
     """
     Load json data from a file and return it as Python objects
     """
-    with open(file_path, "r") as handle:
+    with open(file_path, "r", encoding="utf-8") as handle:
         return json.load(handle)
 
 
@@ -22,20 +23,21 @@ def serialize_animal(animal_obj):
     """
     output = ''
     output += '<li class="cards__item">'
-    output += f'<h2 class="card__title">{animal_obj["name"]}</h2>'
+    output += f'<h2 class="card__title">{escape(str(animal_obj.get("name", "Unknown")))}</h2>'
     output += '<div class="card__text">'
-    output += f'Diet: {animal_obj["characteristics"]["diet"]}<br>'
-    output += f'Location: {animal_obj["locations"][0]}<br>'
-    animal_type = animal_obj["characteristics"].get("type")
+    output += f'Diet: {escape(str(animal_obj.get("characteristics", {}).get("diet", "Unknown")))}<br>'
+    output += f'Location: {escape(str((animal_obj.get("locations") or ["Unknown"])[0]))}<br>'
+    animal_type = animal_obj.get("characteristics", {}).get("type")
     if animal_type:
-        output += f'Type: {animal_type}'
+        output += f'Type: {escape(str(animal_type))}'
     output += '</div>'
     output += '</li>'
     return output
 
 
 def main():
-    animals_data = load_data("animals_data.json")
+    animals_data = load_data(BASE_DIR / "animals_data.json")
+    template = (BASE_DIR / "animals_template.html").read_text(encoding="utf-8")
 
     animals_info = ''
     for animal_obj in animals_data:
@@ -43,7 +45,7 @@ def main():
 
     new_html = template.replace("__REPLACE_ANIMALS_INFO__", animals_info)
 
-    with open("animals.html", "w") as f:
+    with open(BASE_DIR / "animals.html", "w", encoding="utf-8") as f:
         f.write(new_html)
 
 
